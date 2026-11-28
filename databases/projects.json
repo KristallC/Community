@@ -108,7 +108,7 @@
     "developer": "dev_kristall",
     "version": "1.0.1",
     "price": 0,
-    "downloads": [{"label": "Скачать APK","url": "https://github.com/KristallC/Projects/releases/download/com.vastaric.mathrunner/MathRunner.apk","os": "android","size": "30.3 МБ"}],
+    "downloads": [{"label":"Скачать APK","url":"https://github.com/KristallC/Projects/releases/download/com.vastaric.mathrunner/MathRunner_v1.0.1.apk","os":"android","size":"30.3 МБ"}],
     "short_desc": "Геймифицированный математический тренажёр.",
     "full_desc": "Math Runner — это мобильная игра, сделанная в Android Studio, в которой можно скоротать время, решая математические примеры. Сначала вам может быть легко, но с каждым уровнем примеры усложняются и далеко не каждый сможет добраться и до 10, так что проверьте свои вычислительные способности и докажите, что вы считаете не хуже калькулятора!",
     "show_instruction": true,
@@ -116,7 +116,7 @@
     "trailer_url": "",
     "screenshots": [{"src":"https://github.com/KristallC/Projects/blob/main/Math%20Runner/screenshots/20261128_130620.jpg?raw=true"},{"src":"https://github.com/KristallC/Projects/blob/main/Math%20Runner/screenshots/Polish_20261128_133849636.jpg?raw=true", "orient":"ver"},{"src":"https://github.com/KristallC/Projects/blob/main/Math%20Runner/screenshots/Polish_20261128_134101508.jpg?raw=true", "orient":"ver"},{"src":"https://github.com/KristallC/Projects/blob/main/Math%20Runner/screenshots/Polish_20261128_134121173.jpg?raw=true", "orient":"ver"},{"src":"https://github.com/KristallC/Projects/blob/main/Math%20Runner/screenshots/Polish_20261128_134140110.jpg?raw=true", "orient":"ver"}],
     "socials": [],
-    "whats_new": [],
+    "whats_new": ["исправлен баг с запуском игры","выбор сложности игры","новые задания различных сложностей","бонус за серию правильных ответов","небольшие улучшения и изменения"],
     "is_featured": true
   }
 ]
