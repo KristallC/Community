@@ -118,5 +118,24 @@
     "socials": [],
     "whats_new": ["исправлен баг с запуском игры","выбор сложности игры","новые задания различных сложностей","бонус за серию правильных ответов","небольшие улучшения и изменения"],
     "is_featured": true
+  },
+  {
+    "id": "thelandsofalustia",
+    "title": "The Lands of Alustia",
+    "type": "game",
+    "platforms": ["Site"],
+    "developer": "dev_kristall",
+    "version": "133",
+    "price": 0,
+    "downloads": [{"label":"Открыть в Roblox","url":"https://www.roblox.com/share?code=6bdc6d3fa00c8043b284c8a9e741eafc&type=ExperienceDetails&stamp=1796588638212","os":"site","size":"16+"}],
+    "short_desc": "Атмосферная спокойная игра в Roblox, где вы исследуете открытый мир.",
+    "full_desc": "✨ Исследуйте обширные земли Алюстии и сделайте их своим домом!\n\nВ этой приключенческой игре вы окажетесь в большом красивом мире, где можно просто отдохнуть и насладиться окружающим миром. Здесь не нужно никуда торопиться — просто гуляйте по различным локациям и слушайте фоновую музыку для релакса!\n\n❤️ Создано с душой",
+    "show_instruction": false,
+    "instruction_type": "site",
+    "trailer_url": "",
+    "screenshots": [{"src":"https://github.com/KristallC/Projects/blob/main/The%20Lands%20of%20Alustia/screenshots/TheLandsOfAlustia.jpg?raw=true"}],
+    "socials": [{"type": "archive","url": "https://kristallc.github.io/Archive/#the-lands-of-alustia","label": "О мире"}],
+    "whats_new": [],
+    "is_featured": false
   }
 ]
