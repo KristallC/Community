@@ -1,7 +1,7 @@
 [
   {
     "id": "money-empire",
-    "title": "Money Empire (скоро Remake)",
+    "title": "Money Empire",
     "type": "game",
     "platforms": ["Android"],
     "developer": "dev_kristall",
@@ -125,7 +125,7 @@
     "type": "game",
     "platforms": ["Site"],
     "developer": "dev_kristall",
-    "version": "133",
+    "version": "153",
     "price": 0,
     "downloads": [{"label":"Открыть в Roblox","url":"https://www.roblox.com/share?code=6bdc6d3fa00c8043b284c8a9e741eafc&type=ExperienceDetails&stamp=1796588638212","os":"site","size":"16+"}],
     "short_desc": "Атмосферная спокойная игра в Roblox, где вы исследуете открытый мир.",
@@ -135,7 +135,7 @@
     "trailer_url": "",
     "screenshots": [{"src":"https://github.com/KristallC/Projects/blob/main/The%20Lands%20of%20Alustia/screenshots/TheLandsOfAlustia.jpg?raw=true"}],
     "socials": [{"type": "archive","url": "https://kristallc.github.io/Archive/#the-lands-of-alustia","label": "О мире"}],
-    "whats_new": [],
+    "whats_new": ["удобное меню игры", "серверное время в меню", "список предметов", "2 новых предмета: фонарь и факел", "время суток уменьшено с 30 до 20 минут"],
     "is_featured": false
   }
 ]
