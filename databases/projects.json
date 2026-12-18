@@ -137,5 +137,24 @@
     "socials": [{"type": "archive","url": "https://kristallc.github.io/Archive/#the-lands-of-alustia","label": "О мире"}],
     "whats_new": ["небольшие изменения карты", "2 новых предмета: фонарь и факел", "исправления ошибок"],
     "is_featured": false
+  },
+  {
+    "id": "com.vastaric.randomizer",
+    "title": "Рандомайзер",
+    "type": "app",
+    "platforms": ["Android"],
+    "developer": "dev_kristall",
+    "version": "1.0",
+    "price": 0,
+    "downloads": [{"label":"Скачать APK","url":"https://github.com/KristallC/Projects/releases/download/com.vastaric.randomizer/Randomizer_v1.0.apk","os":"android","size":"43 МБ"}],
+    "short_desc": "Удобный генератор случайностей для любых задач.",
+    "full_desc": "Лёгкий и гибкий рандомайзер для игр, розыгрышей и повседневных решений. Задайте нужный диапазон или свой список вариантов, нажмите кнопку — и получите случайный результат.\n\nОсобенности:\n• 3 режима: обычный, колесо и лента\n• Взвешенный рандом\n• Доступно сохранение конфигураций",
+    "show_instruction": true,
+    "instruction_type": "android",
+    "trailer_url": "",
+    "screenshots": [],
+    "socials": [],
+    "whats_new": [],
+    "is_featured": true
   }
 ]
