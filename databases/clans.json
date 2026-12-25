@@ -1,13 +1,24 @@
 [
   {
-    "id": 1,
+    "id": 2017,
     "name": "Fog of Death",
     "tag": "FoD",
     "tag_color": "#00ff00",
-    "members_current": 2,
+    "members_current": 1,
     "members_max": 50,
     "points": 0,
     "trend": "same",
     "leader_contact": ""
+  },
+  {
+    "id": 2011,
+    "name": "Vast Realm",
+    "tag": "VR",
+    "tag_color": "#c0c0c0",
+    "members_current": 2,
+    "members_max": 150,
+    "points": 0,
+    "trend": "same",
+    "leader_contact": "https://www.reddit.com/user/MrAlustis/?utm_source=share&utm_medium=web3x&utm_name=web3xcss&utm_term=1&utm_content=share_button"
   }
 ]
