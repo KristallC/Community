@@ -52,10 +52,10 @@
     "type": "game",
     "platforms": ["Site"],
     "developer": "dev_kristall",
-    "version": "22/08/2026",
+    "version": "46",
     "price": 0,
     "downloads": [{"label": "Открыть в Roblox","url": "https://www.roblox.com/share?code=40a08bc715e283409f0679ba7789b46f&type=ExperienceDetails&stamp=1785418174848","os": "site","size": "16+"}],
-    "short_desc": "Весëлая арена с 4 командами, где нужно просто сражаться, используя оружие.",
+    "short_desc": "Весëлая арена с 4 командами.",
     "full_desc": "🏰 Добро пожаловать в WAR 4! Классический тактический PvP-шутер с участием четырех команд, вдохновленный легендарным стилем KoGaMa. Выбирай команду, защищай свой замок и уничтожай соперников!",
     "show_instruction": false,
     "instruction_type": "site",
@@ -73,11 +73,9 @@
     ],
     "socials": [{"type": "discord","url": "https://discord.gg/wHtpgGZUa","label": "Сервер в Discord"}],
     "whats_new": [
-      "позы стоек с оружием",
-      "эффект получения урона",
-      "новый режим слежения камеры",
-      "внутриигровые звуки",
-      "исправления ошибок"
+      "большая ребалансировка оружия",
+      "новая особенность меча: рывок",
+      "другие улучшения"
     ],
     "is_featured": false
   },
@@ -134,7 +132,7 @@
     "instruction_type": "site",
     "trailer_url": "",
     "screenshots": [{"src":"https://github.com/KristallC/Projects/blob/main/The%20Lands%20of%20Alustia/screenshots/TheLandsOfAlustia.jpg?raw=true"}],
-    "socials": [{"type": "archive","url": "https://kristallc.github.io/Archive/#the-lands-of-alustia","label": "О мире"}],
+    "socials": [{"type": "vastaric","url": "https://kristallc.github.io/Archive/#the-lands-of-alustia","label": "О мире"}],
     "whats_new": ["небольшие изменения карты", "2 новых предмета: фонарь и факел", "исправления ошибок"],
     "is_featured": false
   },
