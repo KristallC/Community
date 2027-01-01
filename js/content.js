@@ -1001,78 +1001,145 @@ function executeFinalPurchase() {
 // ==========================================
 // 3.В. ЗАГРУЗКА И ДИНАМИЧЕСКИЙ ВЫВОД СОБЫТИЙ
 // ==========================================
-async function loadCommunityEvents() {
+let eventsTimerInterval = null;
+
+function formatTimeLeft(ms) {
+    const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    const pad = (n) => String(n).padStart(2, '0');
+    return days > 0
+        ? `${days}д ${pad(hours)}ч ${pad(minutes)}м ${pad(seconds)}с`
+        : `${pad(hours)}ч ${pad(minutes)}м ${pad(seconds)}с`;
+}
+
+async function loadEvents() {
     const block = document.getElementById('events-block');
     const container = document.getElementById('events-container');
     if (!block || !container) return;
 
     try {
         const response = await fetch('databases/events.json?v=' + new Date().getTime());
-        if (!response.ok) throw new Error("Файл событий не найден");
-        
-        const eventsData = await response.json();
+        if (!response.ok) throw new Error('Файл событий не найден');
 
-        // Если данных нет — блок полностью исчезает
+        const eventsData = await response.json();
         if (!eventsData || !Array.isArray(eventsData) || eventsData.length === 0) {
-            block.style.display = "none";
+            block.style.display = 'none';
             return;
         }
 
-        block.style.display = "block";
+        const now = Date.now();
+        // Фильтруем события, которые уже полностью закончились
+        const actualEvents = eventsData.filter(ev => {
+            if (!ev.end_at) return true;
+            return new Date(ev.end_at).getTime() > now;
+        });
+
+        if (actualEvents.length === 0) {
+            block.style.display = 'none';
+            return;
+        }
+
+        block.style.display = 'block';
         container.innerHTML = '';
 
-        eventsData.forEach((event, index) => {
+        const activeTimers = [];
+
+        actualEvents.forEach(event => {
             const eventCard = document.createElement('div');
-            
-            // Легкий разделитель между ивентами, если их несколько
-            const borderStyle = index > 0 ? "border-top: 1px solid rgba(55, 65, 81, 0.4); padding-top: 15px;" : "";
-            
-            eventCard.style.cssText = `${borderStyle} display: flex; flex-direction: column; gap: 8px; box-sizing: border-box;`;
+            eventCard.className = 'event-card';
 
-            let statusBadge = '';
-            if (event.status?.toLowerCase() === 'live') {
-                statusBadge = `<span style="background-color: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; height: max-content;">● В эфире</span>`;
-            } else {
-                statusBadge = `<span style="background-color: rgba(34, 211, 238, 0.1); color: #22d3ee; border: 1px solid rgba(34, 211, 238, 0.3); padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; height: max-content;">Скоро</span>`;
-            }
-
-            let actionBtnHTML = '';
-            if (event.action_url && event.action_url.trim() !== '') {
-                actionBtnHTML = `
-                    <a href="${event.action_url}" target="_blank" style="align-self: flex-start; margin-top: 4px; display: inline-flex; align-items: center; background: #1f2937; color: #22d3ee; border: 1px solid #374151; text-decoration: none; font-weight: bold; font-size: 11px; padding: 6px 12px; border-radius: 6px; transition: 0.2s;">
-                        Участвовать →
-                    </a>`;
-            }
+            const actionBtnHTML = (event.action_url && event.action_url.trim() !== '')
+                ? `<a href="${event.action_url}" target="_blank" rel="noopener noreferrer" class="event-action-btn">Участвовать →</a>`
+                : '';
 
             eventCard.innerHTML = `
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; width: 100%;">
-                    <div style="color: white; font-weight: bold; font-size: 14px; text-align: left; line-height: 1.3;">${event.title}</div>
-                    ${statusBadge}
+                <div class="event-header">
+                    <div class="event-title">${event.title}</div>
+                    <span class="event-badge"></span>
                 </div>
-                <div style="color: #9ca3af; font-size: 11px; text-align: left; font-weight: 500;">⏱ ${event.time}</div>
-                <p style="color: #6b7280; font-size: 12px; line-height: 1.4; text-align: left; margin: 0; white-space: pre-line;">${event.description}</p>
+                <div class="event-time-row">⏱ ${event.time || ''}</div>
+                <div class="event-countdown" style="display: none;"></div>
+                <p class="event-desc">${event.description}</p>
                 ${actionBtnHTML}
             `;
 
-            // Ховер-эффекты для кнопки действия внутри сайдбара
-            const btn = eventCard.querySelector('a');
-            if (btn) {
-                btn.addEventListener('mouseenter', () => {
-                    btn.style.borderColor = '#22d3ee';
-                    btn.style.background = '#1f2937';
-                });
-                btn.addEventListener('mouseleave', () => {
-                    btn.style.borderColor = '#374151';
-                    btn.style.background = '#1f2937';
-                });
-            }
-
             container.appendChild(eventCard);
+
+            activeTimers.push({
+                card: eventCard,
+                badge: eventCard.querySelector('.event-badge'),
+                countdown: eventCard.querySelector('.event-countdown'),
+                data: event
+            });
         });
 
+        // Функция обновления всех таймеров каждую секунду
+        const updateAllTimers = () => {
+            const currentTime = Date.now();
+            let visibleCards = 0;
+
+            activeTimers.forEach(item => {
+                const { card, badge, countdown, data } = item;
+                const startMs = data.start_at ? new Date(data.start_at).getTime() : null;
+                const endMs = data.end_at ? new Date(data.end_at).getTime() : null;
+
+                // 1. Если событие закончилось прямо сейчас — скрываем карточку
+                if (endMs && currentTime >= endMs) {
+                    card.remove();
+                    return;
+                }
+
+                visibleCards++;
+
+                // 2. Определяем текущий статус: «Скоро» или «Активно»
+                let isLive = data.status?.toLowerCase() === 'live';
+                if (startMs) {
+                    isLive = currentTime >= startMs;
+                }
+
+                if (isLive) {
+                    badge.className = 'event-badge is-live';
+                    badge.textContent = '● Активно';
+
+                    if (endMs) {
+                        countdown.style.display = 'inline-flex';
+                        countdown.className = 'event-countdown is-live';
+                        countdown.textContent = `⏳ До конца: ${formatTimeLeft(endMs - currentTime)}`;
+                    } else {
+                        countdown.style.display = 'none';
+                    }
+                } else {
+                    badge.className = 'event-badge is-soon';
+                    badge.textContent = 'Скоро';
+
+                    if (startMs) {
+                        countdown.style.display = 'inline-flex';
+                        countdown.className = 'event-countdown is-soon';
+                        countdown.textContent = `⏳ До начала: ${formatTimeLeft(startMs - currentTime)}`;
+                    } else {
+                        countdown.style.display = 'none';
+                    }
+                }
+            });
+
+            // Если все события завершились — прячем весь блок целиком
+            if (visibleCards === 0) {
+                block.style.display = 'none';
+                clearInterval(eventsTimerInterval);
+            }
+        };
+
+        if (eventsTimerInterval) clearInterval(eventsTimerInterval);
+        updateAllTimers();
+        eventsTimerInterval = setInterval(updateAllTimers, 1000);
+
     } catch (error) {
-        console.error("Ошибка загрузки событий:", error);
-        block.style.display = "none"; // В случае падения просто скрываем блок, чтобы не портить вид
+        console.error('Ошибка загрузки событий:', error);
+        block.style.display = 'none';
     }
 }
 
