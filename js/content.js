@@ -3,7 +3,7 @@
 // ==========================================
 const NEWS_PER_PAGE = 6;
 
-// Инициализация модального окна для просмотра картинок (создаётся один раз)
+// Инициализация модального окна для просмотра картинок
 function openVastaricLightbox(src) {
     let modal = document.getElementById('vastaric-lightbox');
     if (!modal) {
@@ -285,23 +285,35 @@ function renderTopProjects(container) {
     }
 }
 
+let currentSortOrder = 'featured';
+
 async function loadProjectsPage() {
     const gridContainer = document.getElementById('projects-grid');
+    const counterEl = document.getElementById('catalog-counter');
     if (!gridContainer) return;
+
     try {
         if (allProjectsData.length === 0) {
+            gridContainer.innerHTML = Array(4).fill('<div class="project-card-skeleton skeleton-shimmer"></div>').join('');
             const response = await fetch(PROJECTS_URL + '?v=' + new Date().getTime());
             allProjectsData = await response.json();
         }
-        const searchInput = document.getElementById('search-input');
-        const searchText = searchInput ? searchInput.value.toLowerCase().trim() : '';
-        
-        gridContainer.innerHTML = ''; 
 
-        const filteredProjects = allProjectsData.filter(project => {
-            const matchesSearch = project.title.toLowerCase().includes(searchText);
+        const searchInput = document.getElementById('search-input');
+        const clearBtn = document.getElementById('clear-search-btn');
+        const searchText = searchInput ? searchInput.value.toLowerCase().trim() : '';
+
+        if (clearBtn) {
+            clearBtn.style.display = searchText.length > 0 ? 'flex' : 'none';
+        }
+
+        let filteredProjects = allProjectsData.filter(project => {
+            const inTitle = project.title.toLowerCase().includes(searchText);
+            const inDesc = project.short_desc ? project.short_desc.toLowerCase().includes(searchText) : false;
+            const matchesSearch = inTitle || inDesc;
+
             const matchesType = (currentTypeFilter === 'all' || project.type === currentTypeFilter);
-            
+
             let matchesPlat = false;
             if (currentPlatFilter === 'all') {
                 matchesPlat = true;
@@ -312,22 +324,37 @@ async function loadProjectsPage() {
             return matchesSearch && matchesType && matchesPlat;
         });
 
+        if (currentSortOrder === 'featured') {
+            filteredProjects.sort((a, b) => (b.is_featured === true) - (a.is_featured === true));
+        } else if (currentSortOrder === 'alpha') {
+            filteredProjects.sort((a, b) => a.title.localeCompare(b.title, 'ru'));
+        } else if (currentSortOrder === 'newest') {
+            filteredProjects.reverse();
+        }
+
+        if (counterEl) {
+            counterEl.textContent = `Найдено: ${filteredProjects.length}`;
+        }
+
+        gridContainer.innerHTML = '';
+
         if (filteredProjects.length === 0) {
-            gridContainer.innerHTML = '<p style="color: #9ca3af; grid-column: 1/-1;">Ничего не найдено.</p>';
+            gridContainer.innerHTML = `
+                <div class="catalog-empty-state">
+                    <div class="catalog-empty-title">Проекты не найдены</div>
+                    <div class="catalog-empty-desc">По вашему запросу или выбранным фильтрам пока нет подходящих разработок.</div>
+                    <button type="button" class="reset-filters-btn" id="reset-all-filters">Сбросить фильтры</button>
+                </div>
+            `;
+            document.getElementById('reset-all-filters')?.addEventListener('click', resetCatalogFilters);
             return;
         }
 
         filteredProjects.forEach(project => {
             const card = document.createElement('a');
             card.href = `project-template.html?project=${project.id}`;
-            
-            // Навешиваем класс в зависимости от флага
-            if (project.is_featured === true) {
-                card.className = 'project-card is-featured';
-            } else {
-                card.className = 'project-card';
-            }
-            
+            card.className = project.is_featured === true ? 'project-card is-featured' : 'project-card';
+
             let badgesHTML = '';
             if (project.platforms && Array.isArray(project.platforms)) {
                 project.platforms.forEach(plat => {
@@ -335,33 +362,29 @@ async function loadProjectsPage() {
                     badgesHTML += `<span class="badge" style="background-color: ${color}; padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; color: white; white-space: nowrap;">${plat}</span>`;
                 });
             }
- 
-            // Ярлык создается отдельно и только внутри обложки!
+
             const topLabelHTML = project.is_featured === true ? `<span class="featured-badge">ТОП</span>` : '';
 
-            const hasImages = project.screenshots && project.screenshots.length > 0;
-            const coverSrc = hasImages ? project.screenshots[0].src : ''; 
-            
-            let coverHTML = '';
-            if (hasImages) {
-                coverHTML = `
-                    <div class="cover-skeleton skeleton-shimmer" style="width: 100%; height: 130px; position: relative; background-color: #070a12;">
-                        <img src="${coverSrc}" class="card-cover-img" style="width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: transform 0.3s ease, opacity 0.3s ease-in-out;">
-                    </div>`;
-            } else {
-                coverHTML = `
-                    <div style="width: 100%; height: 130px; background: linear-gradient(135deg, #070a12, #0f172a); display: flex; align-items: center; justify-content: center; position: relative;">
-                        <svg xmlns="http://w3.org" viewBox="0 0 24 24" width="48" height="48" style="filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.4));">
-                            <circle cx="12" cy="12" r="9" fill="none" stroke="#22d3ee" stroke-width="1" stroke-dasharray="4 2" opacity="0.4" />
-                            <path d="M12 2 L19 9 L12 22 L5 9 Z" fill="none" stroke="#22d3ee" stroke-width="1.5" />
-                            <path d="M12 2 L12 22 M5 9 L19 9 M12 2 L5 9 L14 14 L19 9 L12 2" fill="none" stroke="#22d3ee" stroke-width="1" opacity="0.7" />
-                        </svg>
-                        <div style="position: absolute; bottom: 8px; font-size: 9px; color: #22d3ee; letter-spacing: 2px; font-weight: bold; opacity: 0.5; text-transform: uppercase;">Vastaric</div>
-                    </div>`;
-            }
-            
+            const hasImages = project.screenshots && project.screenshots.length > 0 && project.screenshots[0].src;
+            const coverSrc = hasImages ? project.screenshots[0].src : '';
+
+            const fallbackLogoHTML = `
+                <div style="width: 100%; height: 130px; background: linear-gradient(135deg, #070a12, #0f172a); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;">
+                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.8;">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg>
+                    <span style="font-size: 9.5px; color: #6b7280; letter-spacing: 2px; font-weight: 700; text-transform: uppercase;">Project</span>
+                </div>`;
+
+            const coverHTML = hasImages
+                ? `<div class="cover-skeleton skeleton-shimmer" style="width: 100%; height: 130px; position: relative; background-color: #070a12;">
+                       <img src="${coverSrc}" alt="${project.title}" class="card-cover-img" style="width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: transform 0.3s ease, opacity 0.3s ease-in-out;">
+                   </div>`
+                : fallbackLogoHTML;
+
             card.innerHTML = `
-                <!-- Вставляем topLabelHTML прямо сюда, чтобы он парил поверх картинки -->
                 <div class="cover-wrapper" style="width: 100%; height: 130px; overflow: hidden; position: relative; border-bottom: 1px solid #1f2937;">
                     ${topLabelHTML}
                     ${coverHTML}
@@ -385,23 +408,88 @@ async function loadProjectsPage() {
 
             const img = card.querySelector('.card-cover-img');
             if (img) {
-                img.onload = () => {
+                const showCover = () => {
                     const skeleton = card.querySelector('.cover-skeleton');
                     if (skeleton) skeleton.classList.remove('skeleton-shimmer');
-                    img.style.opacity = "1";
+                    img.style.opacity = '1';
                 };
-                img.onerror = () => {
-                    const skeleton = card.querySelector('.cover-skeleton');
-                    if (skeleton) {
-                        skeleton.classList.remove('skeleton-shimmer');
-                        skeleton.innerHTML = '<span style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #4b5563; font-size: 11px;">⚠️ Ошибка</span>';
-                    }
-                };
+
+                if (img.complete && img.naturalWidth > 0) {
+                    showCover();
+                } else {
+                    img.onload = showCover;
+                    img.onerror = () => {
+                        const wrapper = card.querySelector('.cover-wrapper');
+                        if (wrapper) wrapper.innerHTML = `${topLabelHTML}${fallbackLogoHTML}`;
+                    };
+                }
             }
 
             gridContainer.appendChild(card);
         });
-    } catch (e) { console.error(e); }
+    } catch (e) {
+        console.error('[Catalog] Ошибка загрузки:', e);
+    }
+}
+
+function resetCatalogFilters() {
+    const searchInput = document.getElementById('search-input');
+    if (searchInput) searchInput.value = '';
+
+    currentTypeFilter = 'all';
+    currentPlatFilter = 'all';
+
+    document.querySelectorAll('[data-filter-type]').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-filter-type') === 'all');
+    });
+    document.querySelectorAll('[data-filter-plat]').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-filter-plat') === 'all');
+    });
+
+    loadProjectsPage();
+}
+
+function initFiltersAndSearch() {
+    const searchInput = document.getElementById('search-input');
+    const clearBtn = document.getElementById('clear-search-btn');
+    const sortSelect = document.getElementById('sort-select');
+    if (!searchInput) return;
+
+    searchInput.addEventListener('input', loadProjectsPage);
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            searchInput.focus();
+            loadProjectsPage();
+        });
+    }
+
+    if (sortSelect) {
+        sortSelect.addEventListener('change', (e) => {
+            currentSortOrder = e.target.value;
+            loadProjectsPage();
+        });
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const clickedBtn = e.target;
+
+            if (clickedBtn.hasAttribute('data-filter-type')) {
+                document.querySelectorAll('[data-filter-type]').forEach(b => b.classList.remove('active'));
+                currentTypeFilter = clickedBtn.getAttribute('data-filter-type');
+            }
+
+            if (clickedBtn.hasAttribute('data-filter-plat')) {
+                document.querySelectorAll('[data-filter-plat]').forEach(b => b.classList.remove('active'));
+                currentPlatFilter = clickedBtn.getAttribute('data-filter-plat');
+            }
+
+            clickedBtn.classList.add('active');
+            loadProjectsPage();
+        });
+    });
 }
 
 async function buildProjectTemplatePage() {
@@ -814,32 +902,6 @@ async function buildProjectTemplatePage() {
         } else if (instructionBlock) { instructionBlock.style.display = 'none'; }
 
     } catch (e) { console.error("Ошибка сборки страницы шаблона:", e); }
-}
-
-function initFiltersAndSearch() {
-    const searchInput = document.getElementById('search-input');
-    if (!searchInput) return;
-    searchInput.addEventListener('input', loadProjectsPage);
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            const clickedBtn = e.target;
-            
-            // Фильтрация по типу (Игра / Приложение)
-            if (clickedBtn.hasAttribute('data-filter-type')) {
-                document.querySelectorAll('[data-filter-type]').forEach(b => b.classList.remove('active'));
-                currentTypeFilter = clickedBtn.getAttribute('data-filter-type');
-            }
-            
-            // Фильтрация по платформе (Windows / Android)
-            if (clickedBtn.hasAttribute('data-filter-plat')) {
-                document.querySelectorAll('[data-filter-plat]').forEach(b => b.classList.remove('active'));
-                currentPlatFilter = clickedBtn.getAttribute('data-filter-plat');
-            }
-            
-            clickedBtn.classList.add('active');
-            loadProjectsPage();
-        });
-    });
 }
 
 // ==========================================
