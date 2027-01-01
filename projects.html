@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Каталог приложений — Vastaric</title>
+
+    <!-- ПРОТОКОЛ OPEN GRAPH -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Vastaric — Каталог приложений">
+    <meta property="og:description" content="Проекты сообщества для мобильных устройств и ПК.">
+    <meta property="og:image" content="preview.png">
+    <meta property="og:site_name" content="Vastaric">
+
     <link rel="icon" type="image/png" href="favicon.png" />
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="css/social.css">
@@ -13,7 +21,7 @@
 </head>
 <body>
 
-    <!-- НАВИГАЦИЯ (HEADER) — ИСПРАВЛЕННЫЙ ИДЕАЛЬНЫЙ ВАРИАНТ -->
+    <!-- НАВИГАЦИЯ (HEADER) -->
     <header>
         <div class="container header-wrapper" style="display: flex; justify-content: space-between; align-items: center; position: relative;">
             
@@ -57,36 +65,54 @@
     </header>
 
     <!-- ХАБ ПРИЛОЖЕНИЙ -->
-    <div class="container" style="margin-top: 40px; margin-bottom: 60px; font-family: sans-serif;">
-        <h2 class="section-title">Каталог приложений и игр</h2>
-        <p style="color: #9ca3af; margin-bottom: 30px;">Здесь собраны все разработки сообщества для мобильных устройств и ПК. Выберите проект, чтобы узнать подробности и скачать.</p>
+    <div class="container catalog-section">
+        <div class="catalog-header-row">
+            <div>
+                <h2 class="section-title">Каталог приложений и игр</h2>
+                <p class="catalog-subtitle">Здесь собраны все разработки сообщества для мобильных устройств и ПК. Выберите проект, чтобы узнать подробности и скачать.</p>
+            </div>
+        </div>
 
         <!-- ПАНЕЛЬ ПОИСКА И ФИЛЬТРОВ -->
-        <div class="filter-panel" style="margin-bottom: 30px; display: flex; flex-direction: column; gap: 15px; font-family: sans-serif;">
+        <div class="filter-panel">
+            <!-- Строка поиска, сортировка и кнопка подачи проекта -->
+            <div class="search-controls-row">
+                <div class="search-input-wrapper">
+                    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Поиск по названию или описанию...">
+                    <button type="button" id="clear-search-btn" class="clear-search-btn" title="Очистить поиск" style="display: none;">×</button>
+                </div>
 
-            <!-- Строка текстового поиска И СОВРЕМЕННАЯ КНОПКА-ПЛЮС -->
-            <div style="display: flex; align-items: center; gap: 12px; width: 100%; max-width: 650px;">
-                <input type="text" id="search-input" placeholder="Поиск по названию..." style="flex-grow: 1; padding: 12px 15px; background-color: #070a12; border: 1px solid #1f2937; color: white; border-radius: 8px; font-size: 15px; outline: none; transition: border-color 0.3s; box-sizing: border-box;">
-                
-                <a href="https://forms.gle/2n77WhnxKWFDs7wy7" target="_blank" class="add-project-btn" title="Опубликовать свой проект" style="display: flex; align-items: center; justify-content: center; width: 45px; height: 45px; background-color: #070a12; border: 1px solid #1f2937; color: #22d3ee; border-radius: 8px; font-size: 25px; font-weight: bold; text-decoration: none; transition: 0.2s; box-shadow: 0 0 10px rgba(34, 211, 238, 0.02); flex-shrink: 0;">
+                <select id="sort-select" class="catalog-sort-select" aria-label="Сортировка проектов">
+                    <option value="featured">Сначала рекомендуемые</option>
+                    <option value="newest">Сначала новые</option>
+                    <option value="alpha">По алфавиту</option>
+                </select>
+
+                <a href="https://forms.gle/2n77WhnxKWFDs7wy7" target="_blank" rel="noopener noreferrer" class="add-project-btn" title="Опубликовать свой проект">
                     +
                 </a>
             </div>
 
-            <!-- Кнопки-фильтры -->
-            <div class="filter-group" style="display: flex; flex-wrap: wrap; gap: 10px;">
-                <!-- Фильтры по типу -->
-                <button class="filter-btn active" data-filter-type="all">Все типы</button>
-                <button class="filter-btn" data-filter-type="game">Игры</button>
-                <button class="filter-btn" data-filter-type="app">Приложения</button>
+            <!-- Кнопки-фильтры и счётчик -->
+            <div class="filter-bottom-row">
+                <div class="filter-group">
+                    <button class="filter-btn active" data-filter-type="all">Все типы</button>
+                    <button class="filter-btn" data-filter-type="game">Игры</button>
+                    <button class="filter-btn" data-filter-type="app">Приложения</button>
 
-                <span style="color: #4b5563; align-self: center; margin: 0 5px;">|</span>
+                    <span class="filter-divider">|</span>
 
-                <!-- Фильтры по платформе -->
-                <button class="filter-btn active" data-filter-plat="all">Все платформы</button>
-                <button class="filter-btn" data-filter-plat="windows">Windows</button>
-                <button class="filter-btn" data-filter-plat="android">Android</button>
-                <button class="filter-btn" data-filter-plat="site">Веб-сайты</button>
+                    <button class="filter-btn active" data-filter-plat="all">Все платформы</button>
+                    <button class="filter-btn" data-filter-plat="windows">Windows</button>
+                    <button class="filter-btn" data-filter-plat="android">Android</button>
+                    <button class="filter-btn" data-filter-plat="site">Веб-сайты</button>
+                </div>
+
+                <div id="catalog-counter" class="catalog-counter">Загрузка...</div>
             </div>
         </div>
 
@@ -100,11 +126,10 @@
 
             <!-- Кнопки социальных сетей -->
             <div class="social-links" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 15px;">
-
-                <!-- Telegram -->
-                <a href="https://t.me/kristall_official20" target="_blank" class="social-btn tg-btn" title="Канал в Telegram">
-                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
-                    Telegram
+                <!-- Reddit -->
+                <a href="https://www.reddit.com/r/Vastaric/" target="_blank" class="social-btn rd-btn" title="Сообщество на Reddit">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5.8 11.33c.02.16.03.33.03.5 0 2.54-2.96 4.6-6.6 4.6-3.64 0-6.6-2.06-6.6-4.6 0-.17.01-.34.03-.5-.58-.26-.98-.84-.98-1.51 0-.91.74-1.65 1.65-1.65.44 0 .84.18 1.14.46 1.13-.8 2.67-1.32 4.38-1.38l.83-3.9c.04-.17.16-.31.33-.35.17-.04.34.02.44.16l2.73.58c.32-.49.87-.82 1.5-.82.99 0 1.8.81 1.8 1.8s-.81 1.8-1.8 1.8c-.95 0-1.73-.74-1.79-1.68l-2.32-.49-.71 3.33c1.68.08 3.19.6 4.3 1.39.3-.28.7-.46 1.14-.46.91 0 1.65.74 1.65 1.65 0 .67-.4 1.25-.98 1.51zM8.75 13c-.69 0-1.25.56-1.25 1.25s.56 1.25 1.25 1.25 1.25-.56 1.25-1.25S9.44 13 8.75 13zm6.5 0c-.69 0-1.25.56-1.25 1.25s.56 1.25 1.25 1.25 1.25-.56 1.25-1.25S15.94 13 15.25 13zm-6.11 3.63c-.19-.19-.19-.51 0-.71.19-.19.51-.19.71 0 .61.61 1.58.92 2.91.92 1.32 0 2.3-.31 2.91-.92.19-.19.51-.19.71 0 .19.19.19.51 0 .71-.81.81-2.01 1.21-3.62 1.21-1.61 0-2.81-.4-3.62-1.21z"/></svg>
+                    Reddit
                 </a>
 
                 <!-- RuTube -->
@@ -133,11 +158,10 @@
                     </svg>
                     MAX
                 </a>                
-
             </div>
 
             <!-- Текст копирайта -->
-            <p style="margin: 0; color: #4b5563; font-size: 13px; text-align: center;">&copy; 2026 Vastaric. Все права защищены.</p>
+            <p style="margin: 0; color: #4b5563; font-size: 13px; text-align: center;">&copy; 2027 Vastaric. Все права защищены.</p>
         </div>
     </footer>
 
